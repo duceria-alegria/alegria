@@ -1,12 +1,12 @@
-# Despliega el backend Vendure y la tienda en cs-alegria con un runner self-hosted instalado en esa misma máquina:
-# construye las imágenes allí y levanta docker-compose.prod.yml. No usa registry ni SSH.
+# Despliega el backend Vendure y la tienda en alegria-vm (VM aislada de libvirt) con un runner self-hosted instalado
+# dentro de esa misma VM: construye las imágenes allí y levanta docker-compose.prod.yml. No usa registry ni SSH.
 # Configuración única (runner, .env.prod): ver "Deploy with GitHub Actions" en README.md.
 #
 # SEGURIDAD: un runner self-hosted ejecuta el código del workflow con acceso a tu servidor.
 # Por eso este workflow solo se dispara con push a main o manualmente, NUNCA con pull_request.
 # Si el repo es público, desactiva los workflows de forks (Settings → Actions → General).
 
-name: Deploy cs-alegria
+name: Deploy alegria-vm
 
 on:
     push:
@@ -18,17 +18,17 @@ on:
             - 'pnpm-workspace.yaml'
             - 'package.json'
             - 'docker-compose.prod.yml'
-            - '.github/workflows/deploy-cs-alegria.yml'
+            - '.github/workflows/deploy-alegria-vm.yml'
     workflow_dispatch:
 
 # Un deploy a la vez; si llega otro push, espera en vez de pisar el que está en curso.
 concurrency:
-    group: deploy-cs-alegria
+    group: deploy-alegria-vm
     cancel-in-progress: false
 
 jobs:
     deploy:
-        runs-on: [self-hosted, cs-alegria]
+        runs-on: [self-hosted, alegria-vm]
         timeout-minutes: 30
         env:
             # Fuera del workspace: checkout borra los archivos no versionados en cada corrida.
