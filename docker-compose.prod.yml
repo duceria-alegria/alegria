@@ -38,6 +38,8 @@ x-server-env: &server-env
     CORS_ORIGINS: ${CORS_ORIGINS:-}
     RESEND_API_KEY: ${RESEND_API_KEY:-}
     EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-}
+    # Aviso de pedido nuevo para administración (uno o varios correos separados por coma). Sin ella no se envía.
+    ORDER_NOTIFY_EMAIL: ${ORDER_NOTIFY_EMAIL:-}
     # Mercado Pago: sin MERCADOPAGO_ACCESS_TOKEN el método queda apagado; sin la clave del webhook se rechazan sus avisos.
     MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
     MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}

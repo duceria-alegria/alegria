@@ -18,6 +18,7 @@ import { GraphiqlPlugin } from '@vendure/graphiql-plugin';
 import 'dotenv/config';
 import path from 'path';
 import { confirmacionPedidoHandler } from './plugins/flujo-bodega/correo-confirmacion';
+import { avisoPedidoAdminHandler } from './plugins/flujo-bodega/aviso-pedido-admin';
 import { FlujoBodegaPlugin } from './plugins/flujo-bodega/flujo-bodega.plugin';
 import { ResendEmailSender } from './plugins/email/resend-email-sender';
 import { PreciosPorListaPlugin } from './plugins/precios-por-lista/precios-por-lista.plugin';
@@ -50,6 +51,9 @@ const EMAIL_FROM_ADDRESS =
     process.env.EMAIL_FROM_ADDRESS?.trim() || '"Dulcería Alegría" <noreply@example.com>';
 const STOREFRONT_URL =
     process.env.STOREFRONT_URL?.trim().replace(/\/$/, '') || 'http://localhost:3002';
+// Destinatarios del aviso de pedido nuevo para administración (uno o varios correos separados
+// por coma). Sin ella no se envía el aviso.
+const ORDER_NOTIFY_EMAIL = process.env.ORDER_NOTIFY_EMAIL?.trim();
 // URL pública de ESTE servidor (la que ven los navegadores), ej. https://api.mi-dominio.com.
 // Se usa para las URLs de los assets y el enlace de reset de contraseña del Dashboard.
 // Sin ella, los assets deducen su URL de la petición y el enlace apunta a localhost.
@@ -163,6 +167,7 @@ export const config: VendureConfig = {
             // La confirmación del pedido sale al hacerse el pedido y no al liquidarse el pago (ver correo-confirmacion.ts).
             handlers: [
                 confirmacionPedidoHandler,
+                avisoPedidoAdminHandler(ORDER_NOTIFY_EMAIL),
                 ...defaultEmailHandlers.filter(handler => handler !== orderConfirmationHandler),
             ],
             templateLoader: new FileBasedTemplateLoader(
@@ -175,6 +180,8 @@ export const config: VendureConfig = {
                 changeEmailAddressUrl: `${STOREFRONT_URL}/account/verify-email`,
                 // The URL of the password reset page of the Vendure Dashboard.
                 adminPasswordResetUrl: `${PUBLIC_URL || `http://localhost:${serverPort}`}/dashboard/reset-password`,
+                // Base del Dashboard para el enlace "Ver en el Dashboard" del aviso de pedido nuevo.
+                adminDashboardUrl: `${PUBLIC_URL || `http://localhost:${serverPort}`}/dashboard`,
             },
         }),
         DashboardPlugin.init({
