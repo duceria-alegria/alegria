@@ -186,9 +186,9 @@ server must be healthy **before** the storefront image is built (the build uses 
 
 ### Deploy with GitHub Actions
 
-[`.github/workflows/deploy-cs-alegria.yml`](./.github/workflows/deploy-cs-alegria.yml) runs on every push to `main`
+[`.github/workflows/deploy-alegria-vm.yml`](./.github/workflows/deploy-alegria-vm.yml) runs on every push to `main`
 that touches the server (or manually from the Actions tab) on a **self-hosted runner installed on the production
-machine** (labels `self-hosted`, `cs-alegria`). It builds the images there and runs `docker compose up -d --build --wait`
+machine** (labels `self-hosted`, `alegria-vm`; today an isolated libvirt VM). It builds the images there and runs `docker compose up -d --build --wait`
 (backend first, then the storefront), so there is no registry and no SSH. The job fails if a service does not become
 healthy within 5 minutes. It also runs when `apps/storefront/**` changes.
 The workflow must live at the root of the git repository (this directory).

@@ -9,7 +9,7 @@
 #
 # (El docker-compose.yml de apps/server es solo para desarrollo local.)
 #
-# Con GitHub Actions (.github/workflows/deploy-cs-alegria.yml) un runner self-hosted en el servidor
+# Con GitHub Actions (.github/workflows/deploy-alegria-vm.yml) un runner self-hosted en el servidor
 # ejecuta `up -d --build` con --env-file /opt/alegria/.env.prod. SERVER_IMAGE e IMAGE_TAG son opcionales
 # (sirven para usar una imagen de un registry en vez de compilar).
 #
