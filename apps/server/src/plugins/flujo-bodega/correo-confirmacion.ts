@@ -1,10 +1,6 @@
-import { EntityHydrator, OrderStateTransitionEvent } from '@vendure/core';
-import {
-    EmailEventListener,
-    orderConfirmationHandler,
-    shippingLinesWithMethod,
-    transformOrderLineAssetUrls,
-} from '@vendure/email-plugin';
+import { OrderStateTransitionEvent } from '@vendure/core';
+import { EmailEventListener, orderConfirmationHandler } from '@vendure/email-plugin';
+import { cargarDatosPedido, esPedidoNuevo } from './correo-pedido';
 
 /**
  * Correo de confirmación del pedido. Es el `orderConfirmationHandler` de `@vendure/email-plugin` (mismo
@@ -20,21 +16,8 @@ import {
  */
 export const confirmacionPedidoHandler = new EmailEventListener('order-confirmation')
     .on(OrderStateTransitionEvent)
-    .filter(
-        event =>
-            event.fromState === 'ArrangingPayment' &&
-            (event.toState === 'PaymentAuthorized' || event.toState === 'PaymentSettled') &&
-            !!event.order.customer,
-    )
-    .loadData(async ({ event, injector }) => {
-        const entityHydrator = injector.get(EntityHydrator);
-        await entityHydrator.hydrate(event.ctx, event.order, {
-            relations: ['lines.featuredAsset', 'shippingLines.shippingMethod'],
-        });
-        transformOrderLineAssetUrls(event.ctx, event.order, injector);
-        const shippingLines = shippingLinesWithMethod(event.order);
-        return { shippingLines };
-    })
+    .filter(esPedidoNuevo)
+    .loadData(cargarDatosPedido)
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     .setRecipient(event => event.order.customer!.emailAddress)
     .setFrom('{{ fromAddress }}')

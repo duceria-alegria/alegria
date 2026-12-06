@@ -26,7 +26,9 @@ export class ResendEmailSender {
     }
 
     async send(email: EmailDetails, _options: EmailTransportOptions): Promise<void> {
-        const to = Array.isArray(email.recipient) ? email.recipient : [email.recipient];
+        // El destinatario puede ser una lista separada por comas (aviso de administración); Resend
+        // quiere un arreglo, así que se separa. Con un solo correo queda igual que antes.
+        const to = toArray(email.recipient);
         const cc = toArray(email.cc);
         const bcc = toArray(email.bcc);
 
